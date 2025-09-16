@@ -6,8 +6,7 @@ buildscript {
         google()
         mavenCentral()
     }
-    // This classpath is ignored when the plugin is consumed from your Flutter app.
-    // The app's top-level buildscript wins, so leave it minimal here.
+    // This classpath is ignored by the app; leave it minimal.
     dependencies {
         classpath 'com.android.tools.build:gradle:4.2.0'
     }
@@ -15,8 +14,7 @@ buildscript {
 
 apply plugin: 'com.android.library'
 
-// Keep repos simple. v9 artifacts live on Maven Central;
-// you do NOT need the Mapbox downloads token for these.
+// v9 artifacts are on Maven Central — no Mapbox downloads token needed.
 repositories {
     google()
     mavenCentral()
@@ -24,16 +22,15 @@ repositories {
 
 android {
     namespace "com.mapbox.mapboxgl"
-
-    // Align with your app (you target newer SDKs). Works fine with v9.
     compileSdkVersion 34
 
     defaultConfig {
-        // Play requires 24+ now; v9 works with 21+, use 21 or 24.
         minSdkVersion 21
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled true
-        consumerProguardFiles 'consumer-rules.pro'
+        // EITHER keep this line and create an empty file named consumer-rules.pro
+        // next to this build.gradle, OR just delete this line. Your choice.
+        // consumerProguardFiles 'consumer-rules.pro'
     }
 
     lintOptions { disable 'InvalidPackage' }
@@ -44,7 +41,7 @@ android {
     }
 }
 
-// Stop OkHttp 5 alpha from being resolved by other dependencies.
+// Prevent OkHttp 5 alpha from sneaking in via transitive deps.
 configurations.configureEach {
     resolutionStrategy {
         force 'com.squareup.okhttp3:okhttp:4.9.3'
@@ -53,8 +50,9 @@ configurations.configureEach {
 }
 
 dependencies {
-    // Mapbox v9 – current plugin code depends on these packages.
     implementation "com.mapbox.mapboxsdk:mapbox-android-sdk:9.6.2"
     implementation "com.mapbox.mapboxsdk:mapbox-android-plugin-annotation-v9:0.9.0"
     implementation "com.mapbox.mapboxsdk:mapbox-android-plugin-localization-v9:0.12.0"
-    implementation "com.mapbox.mapboxsdk:mapbox-android-plug
+    // Optional: only if you use the old offline UI plugin:
+    // implementation "com.mapbox.mapboxsdk:mapbox-android-plugin-offline-v9:0.7.0"
+}
