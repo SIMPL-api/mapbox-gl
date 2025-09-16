@@ -6,62 +6,55 @@ buildscript {
         google()
         mavenCentral()
     }
-
+    // This classpath is ignored when the plugin is consumed from your Flutter app.
+    // The app's top-level buildscript wins, so leave it minimal here.
     dependencies {
         classpath 'com.android.tools.build:gradle:4.2.0'
     }
 }
 
-rootProject.allprojects {
-    def token = System.getenv('SDK_REGISTRY_TOKEN') ?: project.properties['MAPBOX_DOWNLOADS_TOKEN']
-    if (token == null || token.empty) {
-        throw new Exception("SDK Registry token is null. See README.md for more information.")
-    }
-    repositories {
-        google()
-        mavenCentral()
-        maven {
-            url 'https://api.mapbox.com/downloads/v2/releases/maven'
-            authentication {
-                basic(BasicAuthentication)
-            }
-            credentials {
-                username = "mapbox"
-                password = token
-            }
-        }
-    }
-}
-
 apply plugin: 'com.android.library'
+
+// Keep repos simple. v9 artifacts live on Maven Central;
+// you do NOT need the Mapbox downloads token for these.
+repositories {
+    google()
+    mavenCentral()
+}
 
 android {
     namespace "com.mapbox.mapboxgl"
-    compileSdkVersion 31
-    ndkVersion "20.1.5948944"
+
+    // Align with your app (you target newer SDKs). Works fine with v9.
+    compileSdkVersion 34
 
     defaultConfig {
-        minSdkVersion 20
+        // Play requires 24+ now; v9 works with 21+, use 21 or 24.
+        minSdkVersion 21
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled true
+        consumerProguardFiles 'consumer-rules.pro'
     }
-    lintOptions {
-        disable 'InvalidPackage'
-    }
+
+    lintOptions { disable 'InvalidPackage' }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
-    dependencies {
-        implementation "com.mapbox.mapboxsdk:mapbox-android-sdk:9.6.2"
-        implementation "com.mapbox.mapboxsdk:mapbox-android-plugin-annotation-v9:0.9.0"
-        implementation "com.mapbox.mapboxsdk:mapbox-android-plugin-localization-v9:0.12.0"
-        implementation 'com.mapbox.mapboxsdk:mapbox-android-plugin-offline-v9:0.7.0'
-        implementation 'com.squareup.okhttp3:okhttp:4.9.0'
-        implementation 'com.mapbox.mapboxsdk:mapbox-sdk-turf:5.1.0'
-    }
-    compileOptions {
-        sourceCompatibility 1.8
-        targetCompatibility 1.8
+}
+
+// Stop OkHttp 5 alpha from being resolved by other dependencies.
+configurations.configureEach {
+    resolutionStrategy {
+        force 'com.squareup.okhttp3:okhttp:4.9.3'
+        force 'com.squareup.okio:okio:2.10.0'
     }
 }
+
+dependencies {
+    // Mapbox v9 – current plugin code depends on these packages.
+    implementation "com.mapbox.mapboxsdk:mapbox-android-sdk:9.6.2"
+    implementation "com.mapbox.mapboxsdk:mapbox-android-plugin-annotation-v9:0.9.0"
+    implementation "com.mapbox.mapboxsdk:mapbox-android-plugin-localization-v9:0.12.0"
+    implementation "com.mapbox.mapboxsdk:mapbox-android-plug
